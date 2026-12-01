@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student CRUD - MongoDB</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 700px;
+      margin: 30px auto;
+      padding: 0 15px;
+    }
+
+    input {
+      padding: 6px;
+      margin-right: 6px;
+    }
+
+    button {
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+
+    th,
+    td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: left;
+    }
+
+    th {
+      background: #f0f0f0;
+    }
+  </style>
+</head>
+
+<body>
+  <h2>Student Management (MongoDB + Express)</h2>
+
+  <input id="name" placeholder="Name" />
+  <input id="rollNo" placeholder="Roll No" />
+  <input id="course" placeholder="Course" />
+  <button id="saveBtn" onclick="saveStudent()">Add Student</button>
+  <button id="cancelBtn" onclick="resetForm()" style="display:none">Cancel</button>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Roll No</th>
+        <th>Course</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="list"></tbody>
+  </table>
+
+  <script>
+    const API = "http://localhost:5000/students";
+    let editId = null;
+
+    async function loadStudents() {
+      const res = await fetch(API);
+      const students = await res.json();
+      const list = document.getElementById("list");
+      list.innerHTML = "";
+      students.forEach((s) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML =
+          "<td>" + s.name + "</td><td>" + s.rollNo + "</td><td>" + s.course + "</td><td></td>";
+        const editBtn = document.createElement("button");
+        editBtn.textContent = "Edit";
+        editBtn.onclick = () => startEdit(s);
+        const delBtn = document.createElement("button");
+        delBtn.textContent = "Delete";
+        delBtn.onclick = () => deleteStudent(s._id);
+        tr.lastChild.append(editBtn, " ", delBtn);
+        list.appendChild(tr);
+      });
+    }
+
+    async function saveStudent() {
+      const body = {
+        name: document.getElementById("name").value,
+        rollNo: document.getElementById("rollNo").value,
+        course: document.getElementById("course").value,
+      };
+      const res = await fetch(editId ? API + "/" + editId : API, {
+        method: editId ? "PUT" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        alert(err.error);
+        return;
+      }
+      resetForm();
+      loadStudents();
+    }
+
+    function startEdit(s) {
+      editId = s._id;
+      document.getElementById("name").value = s.name;
+      document.getElementById("rollNo").value = s.rollNo;
+      document.getElementById("course").value = s.course;
+      document.getElementById("saveBtn").textContent = "Update Student";
+      document.getElementById("cancelBtn").style.display = "inline";
+    }
+
+    async function deleteStudent(id) {
+      await fetch(API + "/" + id, { method: "DELETE" });
+      loadStudents();
+    }
+
+    function resetForm() {
+      editId = null;
+      ["name", "rollNo", "course"].forEach((id) => (document.getElementById(id).value = ""));
+      document.getElementById("saveBtn").textContent = "Add Student";
+      document.getElementById("cancelBtn").style.display = "none";
+    }
+
+    loadStudents();
+  </script>
+</body>
+
+</html>
