@@ -152,66 +152,6 @@ public:
         return node;
     }
 
-    Node *remove(Node *node, int data)
-    {
-        if (node == nullptr)
-        {
-            return nullptr;
-        }
-
-        if (data == node->data)
-        {
-            // Node with zero or one child
-            if (node->left == nullptr ||
-                node->right == nullptr)
-            {
-                Node *temp = node->left ? node->left : node->right;
-                delete node;
-                return temp;
-            }
-
-            // Node with two children
-            else
-            {
-                Node *temp = getMin(node->right);
-                node->data = temp->data;
-                node->right = remove(node->right, temp->data);
-            }
-        }
-        else if (data < node->data)
-        {
-            node->left = remove(node->left, data);
-        }
-        else if (data > node->data)
-        {
-            node->right = remove(node->right, data);
-        }
-
-        updateHeight(node);
-        return balance(node);
-    }
-
-    Node *search(Node *node, int data)
-    {
-        if (node == nullptr)
-        {
-            return nullptr;
-        }
-
-        if (node->data == data)
-        {
-            return node;
-        }
-        else if (node->data > data)
-        {
-            return search(node->left, data);
-        }
-        else
-        {
-            return search(node->right, data);
-        }
-    }
-
     void inorder(Node *node)
     {
         if (node == nullptr)
@@ -253,25 +193,8 @@ public:
     void insert(int data)
     {
         root = insert(root, data);
-    }
-
-    void remove(int data)
-    {
-        root = remove(root, data);
-    }
-
-    void search(int data)
-    {
-        Node *node = search(root, data);
-
-        if (node == nullptr)
-        {
-            cout << "Element not found!" << endl;
-        }
-        else
-        {
-            cout << "Element found!" << endl;
-        }
+        cout << "Preorder: ";
+        preorder();
     }
 
     int getHeight()
@@ -308,12 +231,10 @@ int main()
     {
         cout << "\n========== AVL TREE ==========\n";
         cout << "1. Insert\n";
-        cout << "2. Delete\n";
-        cout << "3. Search\n";
-        cout << "4. Inorder Traversal\n";
-        cout << "5. Preorder Traversal\n";
-        cout << "6. Postorder Traversal\n";
-        cout << "7. Get Tree Height\n";
+        cout << "2. Inorder Traversal\n";
+        cout << "3. Preorder Traversal\n";
+        cout << "4. Postorder Traversal\n";
+        cout << "5. Get Tree Height\n";
         cout << "0. Exit\n";
         cout << "==============================\n";
         cout << "Enter your choice: ";
@@ -335,39 +256,21 @@ int main()
             break;
 
         case 2:
-            cout << "Enter data to delete: ";
-            if (!(cin >> data))
-            {
-                return 0;
-            }
-            tree.remove(data);
-            break;
-
-        case 3:
-            cout << "Enter data to search: ";
-            if (!(cin >> data))
-            {
-                return 0;
-            }
-            tree.search(data);
-            break;
-
-        case 4:
             cout << "Inorder: ";
             tree.inorder();
             break;
 
-        case 5:
+        case 3:
             cout << "Preorder: ";
             tree.preorder();
             break;
 
-        case 6:
+        case 4:
             cout << "Postorder: ";
             tree.postorder();
             break;
 
-        case 7:
+        case 5:
             cout << "Tree Height: "
                  << tree.getHeight() << endl;
             break;

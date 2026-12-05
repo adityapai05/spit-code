@@ -10,20 +10,14 @@ private:
     {
         int patientID;
         string name;
-        int age;
-        string diagnosis;
-
         int height;
         Node *left;
         Node *right;
 
-        Node(int patientID, string name, int age, string diagnosis)
+        Node(int patientID, string name)
         {
             this->patientID = patientID;
             this->name = name;
-            this->age = age;
-            this->diagnosis = diagnosis;
-
             height = 1;
             left = nullptr;
             right = nullptr;
@@ -112,29 +106,26 @@ public:
 
     // Patient Record Operations
 
-    Node *insert(Node *node, int patientID, string name,
-                 int age, string diagnosis)
+    Node *insert(Node *node, int patientID, string name)
     {
         if (node == nullptr)
         {
-            return new Node(patientID, name, age, diagnosis);
+            return new Node(patientID, name);
         }
+
         if (patientID == node->patientID)
         {
             return node;
         }
         else if (patientID < node->patientID)
         {
-            node->left = insert(node->left, patientID, name, age, diagnosis);
+            node->left = insert(node->left, patientID, name);
         }
         else if (patientID > node->patientID)
         {
-            node->right = insert(node->right, patientID, name, age, diagnosis);
+            node->right = insert(node->right, patientID, name);
         }
-        else
-        {
-            return node;
-        }
+
         updateHeight(node);
         return balance(node);
     }
@@ -169,11 +160,11 @@ public:
             else
             {
                 Node *temp = getMin(node->right);
+
                 node->patientID = temp->patientID;
                 node->name = temp->name;
-                node->age = temp->age;
-                node->diagnosis = temp->diagnosis;
-                node->right = remove(node->right, patientID);
+
+                node->right = remove(node->right, temp->patientID);
             }
         }
         else if (patientID < node->patientID)
@@ -260,24 +251,23 @@ public:
             return;
         }
 
-        cout << "\nPatient ID : " << node->patientID;
-        cout << "\nName       : " << node->name;
-        cout << "\nAge        : " << node->age;
-        cout << "\nDiagnosis  : " << node->diagnosis;
-        cout << "\n------------------------------\n";
+        cout << node->patientID << " (" << node->name << ") ";
     }
 
     // Wrapper Methods
 
-    void insert(int patientID, string name,
-                int age, string diagnosis)
+    void insert(int patientID, string name)
     {
-        root = insert(root, patientID, name, age, diagnosis);
+        root = insert(root, patientID, name);
+        cout << "Preorder: ";
+        preorder();
     }
 
     void remove(int patientID)
     {
         root = remove(root, patientID);
+        cout << "Preorder: ";
+        preorder();
     }
 
     void search(int patientID)
@@ -346,13 +336,7 @@ int main()
             cout << "Enter Patient Name: ";
             getline(cin >> ws, name);
 
-            cout << "Enter Patient Age: ";
-            cin >> age;
-
-            cout << "Enter Diagnosis: ";
-            getline(cin >> ws, diagnosis);
-
-            tree.insert(patientID, name, age, diagnosis);
+            tree.insert(patientID, name);
             break;
 
         case 2:
