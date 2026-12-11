@@ -47,6 +47,7 @@ public:
         }
         else
         {
+            // REVISE: Forgot modulo to handle wrap-around
             front = (front + 1) % SIZE;
         }
 
@@ -60,6 +61,7 @@ public:
 
     bool isFull()
     {
+        // REVISE: Forgot modulo to handle wrap-around.
         return front == (rear + 1) % SIZE;
     }
 
@@ -96,6 +98,8 @@ public:
         }
 
         cout << "Elements in the queue: ";
+        // REVISE: Assign the modulo result to i.
+        // REVISE: i <= rear does not work in circular queue
         int i = front;
         do
         {

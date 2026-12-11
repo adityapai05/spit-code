@@ -22,6 +22,7 @@ public:
             front = 0;
             rear = 0;
         }
+        // REVISE: Prevent negative indices
         else if (front < 1)
         {
             front = SIZE - 1;
@@ -91,6 +92,7 @@ public:
             front = -1;
             rear = -1;
         }
+        // REVISE: Prevent negative indices
         else if (rear < 1)
         {
             rear = SIZE - 1;
@@ -110,7 +112,8 @@ public:
 
     bool isFull()
     {
-        return (front == 0 && rear == SIZE - 1) || front == rear + 1;
+        // REVISE
+        return front == (rear + 1) % SIZE;
     }
 
     void peekFront()

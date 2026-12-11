@@ -28,6 +28,8 @@ public:
         }
         else
         {
+            // REVISE: Connect the new node before updating rear.
+            // Previously wrote rear = rear->next.
             rear->next = node;
             rear = node;
         }
@@ -39,13 +41,13 @@ public:
     {
         if (isEmpty())
         {
-            cout << "Queue Underflow. Deletion not possible." << endl;
+            cout << "Underflow" << endl;
             return;
         }
 
-        cout << front->data << " was dequeued." << endl;
-
+        // REVISE: Save the node before changing front.
         Node *temp = front;
+
         if (front == rear)
         {
             front = nullptr;
@@ -55,7 +57,10 @@ public:
         {
             front = front->next;
         }
+
+        // REVISE: Delete the node in both cases.
         delete temp;
+
         display();
     }
 
