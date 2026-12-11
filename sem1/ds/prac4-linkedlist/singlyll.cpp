@@ -1,14 +1,23 @@
 #include <iostream>
+#include <algorithm>
 using namespace std;
 
 class LinkedList
 {
-    struct node
+private:
+    struct Node
     {
         int data;
-        node *next;
+        Node *next;
+
+        Node(int x)
+        {
+            data = x;
+            next = nullptr;
+        }
     };
-    node *head;
+
+    Node *head;
 
 public:
     LinkedList()
@@ -16,98 +25,142 @@ public:
         head = nullptr;
     }
 
+    // Basic Operations
+
     int countNodes()
     {
+        Node *curr = head;
         int count = 0;
-        node *p = head;
-        while (p != nullptr)
+
+        while (curr != nullptr)
         {
+            curr = curr->next;
             count++;
-            p = p->next;
         }
+
         return count;
     }
 
-    void insertAtBeginning(int x)
+    void display()
     {
-        node *newnode = new node;
-
         if (head == nullptr)
         {
-            newnode->data = x;
-            newnode->next = nullptr;
-            head = newnode;
-            cout << "\nNode inserted @ First\n";
+            cout << "Linked List is empty" << endl;
+            return;
+        }
+
+        cout << "Linked List: " << endl;
+        Node *curr = head;
+
+        while (curr != nullptr)
+        {
+            cout << curr->data << " -> ";
+            curr = curr->next;
+        }
+
+        cout << "NULL" << endl;
+    }
+
+    void search(int val)
+    {
+        if (head == nullptr)
+        {
+            cout << "Linked List is empty" << endl;
+            return;
+        }
+
+        Node *curr = head;
+        int count = 1;
+
+        while (curr != nullptr && curr->data != val)
+        {
+            curr = curr->next;
+            count++;
+        }
+
+        if (curr == nullptr)
+        {
+            cout << val << " not found in the linked list" << endl;
         }
         else
         {
-            newnode->data = x;
-            newnode->next = head;
-            head = newnode;
-            cout << "\nNode inserted @ First\n";
+            cout << val << " found in the linked list at position "
+                 << count << endl;
         }
-        display();
+    }
+
+    // Insertion Operations
+
+    void insertAtBeginning(int x)
+    {
+        Node *node = new Node(x);
+
+        // REVISE: Forgot to connect the new node to the old head.
+        node->next = head;
+
+        head = node;
+
+        cout << x << " inserted at the beginning of the linked list" << endl;
     }
 
     void insertAtEnd(int x)
     {
-        node *newnode = new node;
+        Node *node = new Node(x);
 
         if (head == nullptr)
         {
-            newnode->data = x;
-            newnode->next = nullptr;
-            head = newnode;
-            cout << "\nNode inserted @ First & Last\n";
+            head = node;
         }
         else
         {
-            node *p = head;
-            while (p->next != nullptr)
+            Node *curr = head;
+
+            while (curr->next != nullptr)
             {
-                p = p->next;
+                curr = curr->next;
             }
-            newnode->data = x;
-            newnode->next = nullptr;
-            p->next = newnode;
-            cout << "\nNode inserted @ Last\n";
+
+            curr->next = node;
         }
-        display();
+
+        cout << x << " inserted at the end of the linked list" << endl;
     }
 
     void insertBeforeValue(int valToFind, int x)
     {
         if (head == nullptr)
         {
-            cout << "\nList is empty\n";
-            return;
+            cout << "Linked List is empty." << endl;
         }
-
-        if (head->data == valToFind)
+        else if (head->data == valToFind)
         {
             insertAtBeginning(x);
-            return;
-        }
-
-        node *p = head, *q = nullptr;
-        while (p != nullptr && p->data != valToFind)
-        {
-            q = p;
-            p = p->next;
-        }
-
-        if (p == nullptr)
-        {
-            cout << "\nValue " << valToFind << " not found in the list\n";
         }
         else
         {
-            node *newnode = new node;
-            newnode->data = x;
-            newnode->next = p;
-            q->next = newnode;
-            cout << "\nElement " << x << " inserted before " << valToFind << "\n";
-            display();
+            Node *curr = head;
+
+            // REVISE: Stop BEFORE the target using curr->next.
+            // No previous pointer is required.
+            while (curr->next != nullptr &&
+                   curr->next->data != valToFind)
+            {
+                curr = curr->next;
+            }
+
+            if (curr->next == nullptr)
+            {
+                cout << valToFind << " not found in the linked list" << endl;
+            }
+            else
+            {
+                Node *node = new Node(x);
+                node->next = curr->next;
+                curr->next = node;
+
+                cout << x << " inserted before " << valToFind
+                     << " in the linked list" << endl;
+            }
         }
     }
 
@@ -115,206 +168,160 @@ public:
     {
         if (head == nullptr)
         {
-            cout << "\nList is empty\n";
+            cout << "Linked List is empty." << endl;
             return;
         }
 
-        node *p = head;
-        while (p != nullptr && p->data != valToFind)
+        Node *curr = head;
+
+        while (curr != nullptr && curr->data != valToFind)
         {
-            p = p->next;
+            curr = curr->next;
         }
 
-        if (p == nullptr)
+        if (curr == nullptr)
         {
-            cout << "\nValue " << valToFind << " not found in the list\n";
+            cout << valToFind << " not found in the linked list" << endl;
         }
         else
         {
-            node *newnode = new node;
-            newnode->data = x;
-            newnode->next = p->next;
-            p->next = newnode;
-            cout << "\nElement " << x << " inserted after " << valToFind << "\n";
-            display();
+            Node *node = new Node(x);
+            node->next = curr->next;
+            curr->next = node;
+
+            cout << x << " inserted after " << valToFind
+                 << " in the linked list" << endl;
         }
     }
+
+    // Deletion Operations
 
     void deleteFromFront()
     {
         if (head == nullptr)
         {
-            cout << "\nNode is empty. You can't delete any element...\n";
+            cout << "Linked list is empty" << endl;
             return;
         }
-        else
-        {
-            node *p = head;
-            if (head->next == nullptr)
-            {
-                head = nullptr;
-                cout << "\nThe First element " << p->data << " is deleted from the linked list\n";
-                delete p;
-            }
-            else
-            {
-                head = head->next;
-                cout << "\nThe First element " << p->data << " is deleted from the linked list\n";
-                delete p;
-            }
-        }
-        display();
+
+        Node *temp = head;
+        head = head->next;
+
+        cout << temp->data << " deleted from front of linked list" << endl;
+
+        delete temp;
     }
 
     void deleteFromEnd()
     {
-        node *p = head, *q = nullptr;
-
         if (head == nullptr)
         {
-            cout << "\nNode is empty. You can't delete any element...\n";
+            cout << "Linked list is empty" << endl;
             return;
         }
-        else if (head->next == nullptr)
+
+        // REVISE: Forgot the single-node case.
+        // Otherwise curr->next->next causes a null pointer error.
+        if (head->next == nullptr)
         {
-            head = nullptr;
-            cout << "\nThe Last element " << p->data << " is deleted from the linked list\n";
-            delete p;
-            display();
+            deleteFromFront();
             return;
         }
-        else
+
+        Node *curr = head;
+
+        // Stop at the second-last node.
+        while (curr->next->next != nullptr)
         {
-            while (p->next != nullptr)
-            {
-                q = p;
-                p = p->next;
-            }
-            q->next = nullptr;
-            cout << "\nThe Last element " << p->data << " is deleted from the linked list\n";
-            delete p;
-            display();
-            return;
+            curr = curr->next;
         }
+
+        Node *temp = curr->next;
+
+        cout << temp->data << " deleted from end of linked list" << endl;
+
+        curr->next = nullptr;
+        delete temp;
     }
 
     void deleteAtPosition(int pos)
     {
-        int i, len = countNodes();
-        node *p = head, *q = nullptr;
-
         if (head == nullptr)
         {
-            cout << "\nNode is empty. You can't delete any element...\n";
+            cout << "Linked list is empty" << endl;
             return;
         }
-        else if (pos < 1 || pos > len)
+
+        // REVISE: Forgot to validate zero and negative positions.
+        if (pos < 1)
         {
-            cout << "\nInvalid Position !!!\n";
+            cout << "Invalid Position" << endl;
             return;
         }
-        else if (pos == 1)
+
+        if (pos == 1)
         {
-            head = p->next;
-            cout << "\nThe 1st position " << p->data << " element is deleted....\n";
-            delete p;
-            display();
+            deleteFromFront();
+            return;
+        }
+
+        Node *curr = head;
+        int count = 1;
+
+        // Stop at the node before the position to delete.
+        while (curr != nullptr && count != pos - 1)
+        {
+            curr = curr->next;
+            count++;
+        }
+
+        // REVISE: Check both curr and curr->next.
+        if (curr == nullptr || curr->next == nullptr)
+        {
+            cout << pos << " not found in linked list" << endl;
         }
         else
         {
-            for (i = 1; i < pos - 1; i++)
-            {
-                p = p->next;
-            }
-            q = p->next;
-            p->next = q->next;
-            cout << "\nThe " << pos << " position element " << q->data << " is deleted\n";
-            delete q;
-            display();
+            Node *temp = curr->next;
+            curr->next = curr->next->next;
+
+            cout << temp->data << " at " << pos
+                 << " deleted from the linked list" << endl;
+
+            delete temp;
         }
     }
 
-    void search(int val)
-    {
-        node *p = head;
-        int position = 1, flag = 0;
-
-        if (head == nullptr)
-        {
-            cout << "\nList is empty. You can't search any element from the list !!!\n";
-            return;
-        }
-        else
-        {
-            while (p != nullptr)
-            {
-                if (p->data == val)
-                {
-                    cout << "\nElement " << val << " is present at the position: " << position << "\n";
-                    flag = 1;
-                    return;
-                }
-                p = p->next;
-                position++;
-            }
-            if (flag == 0)
-            {
-                cout << "\nThe Element " << val << " is not found in the list\n";
-            }
-        }
-    }
-
-    void display()
-    {
-        node *p;
-
-        if (head == nullptr)
-        {
-            cout << "\nTHE LIST IS EMPTY\n";
-            return;
-        }
-        else
-        {
-            p = head;
-            cout << "\nThe elements present in the list are:\n";
-            cout << "Head";
-            while (p != nullptr)
-            {
-                cout << " -> " << p->data;
-                p = p->next;
-            }
-            cout << "\n";
-        }
-    }
+    // Sorting and Reversing
 
     void sortList()
     {
-        if (head == nullptr || head->next == nullptr)
-        {
-            cout << "\nList sorted\n";
-            display();
-            return;
-        }
+        Node *p = head;
+        Node *q = nullptr;
 
-        node *p, *q;
-        int temp;
-        p = head;
-        while (p->next != nullptr)
+        // REVISE: Forgot to check p != nullptr for an empty list.
+        // Do not forget the outer loop braces.
+        while (p != nullptr && p->next != nullptr)
         {
             q = p->next;
+
+            // REVISE: Previously used q->next != nullptr.
+            // That skips the last node.
             while (q != nullptr)
             {
                 if (p->data > q->data)
                 {
-                    temp = p->data;
-                    p->data = q->data;
-                    q->data = temp;
+                    swap(p->data, q->data);
                 }
+
                 q = q->next;
             }
+
+            // REVISE: Update p inside the outer loop.
             p = p->next;
         }
-        cout << "\nList sorted in ascending order\n";
+
+        cout << "Sorted List: " << endl;
         display();
     }
 
@@ -322,28 +329,33 @@ public:
     {
         if (head == nullptr)
         {
-            cout << "\nList is empty\n";
+            cout << "Linked List is empty" << endl;
             return;
         }
 
-        node *p = head, *q = nullptr, *r = nullptr;
-        while (p != nullptr)
+        Node *curr = head;
+        Node *prev = nullptr;
+        Node *next = nullptr;
+
+        while (curr != nullptr)
         {
-            r = q;
-            q = p;
-            p = p->next;
-            q->next = r;
+            next = curr->next;
+            curr->next = prev;
+            prev = curr;
+            curr = next;
         }
-        head = q;
-        cout << "\nList reversed\n";
+
+        head = prev;
         display();
     }
+
+    // Multiple Linked List Operations
 
     void concatenate(LinkedList &list2)
     {
         if (list2.head == nullptr)
         {
-            cout << "\nSecond list is empty\n";
+            cout << "List 2 is empty. Nothing to concatenate." << endl;
             display();
             return;
         }
@@ -354,114 +366,143 @@ public:
         }
         else
         {
-            node *p = head;
-            while (p->next != nullptr)
+            Node *curr = head;
+
+            while (curr->next != nullptr)
             {
-                p = p->next;
+                curr = curr->next;
             }
-            p->next = list2.head;
+
+            curr->next = list2.head;
         }
+
+        // REVISE: Clear list2.head even if list1 was empty.
         list2.head = nullptr;
-        cout << "\nLists concatenated\n";
+
+        cout << "Concatenated List: " << endl;
         display();
     }
 
     void mergeAlternating(LinkedList &list2)
     {
+        if (list2.head == nullptr)
+        {
+            cout << "List 2 is empty. Nothing to merge." << endl;
+            display();
+            return;
+        }
+
         if (head == nullptr)
         {
             head = list2.head;
             list2.head = nullptr;
-            cout << "\nLists merged alternately\n";
-            display();
-            return;
-        }
-        if (list2.head == nullptr)
-        {
-            cout << "\nLists merged alternately\n";
             display();
             return;
         }
 
-        node *p = head;
-        node *q = list2.head;
-        node *pNext = nullptr, *qNext = nullptr;
+        Node *curr1 = head;
+        Node *curr2 = list2.head;
 
-        while (p != nullptr && q != nullptr)
+        while (curr1 != nullptr && curr2 != nullptr)
         {
-            pNext = p->next;
-            qNext = q->next;
+            // REVISE: Save both next pointers before changing links.
+            Node *next1 = curr1->next;
+            Node *next2 = curr2->next;
 
-            p->next = q;
-            if (pNext != nullptr)
+            curr1->next = curr2;
+
+            // REVISE: Check next1, NOT curr1->next.
+            // curr1->next has already been changed.
+            if (next1 != nullptr)
             {
-                q->next = pNext;
+                // REVISE: Connect to next1, NOT curr1.
+                // Connecting to curr1 creates a cycle.
+                curr2->next = next1;
             }
 
-            p = pNext;
-            q = qNext;
+            curr1 = next1;
+            curr2 = next2;
         }
 
         list2.head = nullptr;
-        cout << "\nLists merged alternately\n";
+
+        cout << "Alternately Merged List: " << endl;
         display();
     }
 
-    bool contains(node *start, int val)
+    void mergeSorted(LinkedList &list2)
     {
-        node *p = start;
-        while (p != nullptr)
+        // Both lists must already be sorted.
+
+        Node *curr1 = head;
+        Node *curr2 = list2.head;
+
+        // REVISE: Previously created an empty list3.
+        // Its head was nullptr, so curr3->data was invalid.
+        Node dummy(0);
+        Node *curr3 = &dummy;
+
+        while (curr1 != nullptr && curr2 != nullptr)
         {
-            if (p->data == val)
-                return true;
-            p = p->next;
+            if (curr1->data <= curr2->data)
+            {
+                // REVISE: Connect the actual node instead of copying data.
+                curr3->next = curr1;
+                curr1 = curr1->next;
+            }
+            else
+            {
+                curr3->next = curr2;
+                curr2 = curr2->next;
+            }
+
+            curr3 = curr3->next;
         }
-        return false;
-    }
 
-    void appendSilent(int x)
-    {
-        node *newnode = new node;
-        newnode->data = x;
-        newnode->next = nullptr;
-
-        if (head == nullptr)
+        // Connect the remaining nodes.
+        if (curr1 != nullptr)
         {
-            head = newnode;
+            curr3->next = curr1;
         }
         else
         {
-            node *p = head;
-            while (p->next != nullptr)
-            {
-                p = p->next;
-            }
-            p->next = newnode;
+            curr3->next = curr2;
         }
+
+        // REVISE: Skip the dummy node.
+        head = dummy.next;
+
+        list2.head = nullptr;
+
+        cout << "Sorted Merged List: " << endl;
+        display();
     }
 
     LinkedList getUnion(LinkedList &list2)
     {
         LinkedList result;
-        node *p = head;
+        Node *curr = head;
 
-        while (p != nullptr)
+        while (curr != nullptr)
         {
-            if (!contains(result.head, p->data))
+            if (!contains(result.head, curr->data))
             {
-                result.appendSilent(p->data);
+                result.appendSilent(curr->data);
             }
-            p = p->next;
+
+            curr = curr->next;
         }
 
-        node *q = list2.head;
-        while (q != nullptr)
+        curr = list2.head;
+
+        while (curr != nullptr)
         {
-            if (!contains(result.head, q->data))
+            if (!contains(result.head, curr->data))
             {
-                result.appendSilent(q->data);
+                result.appendSilent(curr->data);
             }
-            q = q->next;
+
+            curr = curr->next;
         }
 
         return result;
@@ -470,35 +511,68 @@ public:
     LinkedList getIntersection(LinkedList &list2)
     {
         LinkedList result;
-        node *p = head;
+        Node *curr = head;
 
-        while (p != nullptr)
+        while (curr != nullptr)
         {
-            if (contains(list2.head, p->data) && !contains(result.head, p->data))
+            if (!contains(result.head, curr->data) &&
+                contains(list2.head, curr->data))
             {
-                result.appendSilent(p->data);
+                result.appendSilent(curr->data);
             }
-            p = p->next;
+
+            curr = curr->next;
         }
 
         return result;
+    }
+
+    // Circular Linked List Operations
+
+    bool hasCycle()
+    {
+        Node *slow = head;
+        Node *fast = head;
+
+        while (fast != nullptr && fast->next != nullptr)
+        {
+            slow = slow->next;
+            fast = fast->next->next;
+
+            // REVISE: Move pointers before comparing.
+            if (slow == fast)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     void createCycle()
     {
         if (head == nullptr)
         {
-            cout << "\nList is empty, cannot create cycle\n";
+            cout << "Linked list is empty" << endl;
             return;
         }
 
-        node *p = head;
-        while (p->next != nullptr)
+        // REVISE: Detect existing cycle before finding the last node.
+        // Otherwise the traversal runs indefinitely.
+        if (hasCycle())
         {
-            p = p->next;
+            cout << "Linked list already contains a cycle" << endl;
+            return;
         }
-        p->next = head;
-        cout << "\nCycle created (Last node now points to Head)\n";
+
+        Node *curr = head;
+
+        while (curr->next != nullptr)
+        {
+            curr = curr->next;
+        }
+
+        curr->next = head;
         displayCycle();
     }
 
@@ -506,82 +580,144 @@ public:
     {
         if (head == nullptr)
         {
-            cout << "\nTHE LIST IS EMPTY\n";
+            cout << "Linked List is empty" << endl;
             return;
         }
 
-        node *p = head;
-        cout << "\nCircular List elements:\nHead";
+        Node *curr = head;
+
         do
         {
-            cout << " -> " << p->data;
-            p = p->next;
-        } while (p != head && p != nullptr);
+            cout << curr->data << " -> ";
+            curr = curr->next;
 
-        if (p == head)
-            cout << " -> (Back to Head: " << head->data << ")\n";
-        else
-            cout << " -> NULL (No cycle)\n";
+            // REVISE: Check curr, NOT curr->next.
+            // Previously skipped the last node.
+        } while (curr != nullptr && curr != head);
+
+        if (curr == head)
+        {
+            cout << "BACK TO HEAD" << endl;
+            return;
+        }
+
+        cout << "NULL" << endl;
     }
 
     void detectAndBreakCycle()
     {
         if (head == nullptr)
         {
-            cout << "\nList is empty\n";
+            cout << "Linked list is empty" << endl;
             return;
         }
 
-        node *slow = head, *fast = head;
-        bool hasCycle = false;
+        Node *slow = head;
+        Node *fast = head;
 
+        // Step 1: Detect cycle.
         while (fast != nullptr && fast->next != nullptr)
         {
-            slow = slow->next;
             fast = fast->next->next;
-            if (slow == fast)
+            slow = slow->next;
+
+            // REVISE: Previously compared before moving pointers.
+            // Both initially point to head.
+            if (fast == slow)
             {
-                hasCycle = true;
                 break;
             }
         }
 
-        if (!hasCycle)
+        // REVISE: Previously checked only fast == nullptr.
+        // Also check fast->next == nullptr.
+        if (fast == nullptr || fast->next == nullptr)
         {
-            cout << "\nNo cycle detected in the list\n";
+            cout << "No cycle" << endl;
             return;
-        }
-
-        cout << "\nCycle detected! Breaking cycle to restore normal list...\n";
-        slow = head;
-        if (slow == fast)
-        {
-            while (fast->next != slow)
-            {
-                fast = fast->next;
-            }
         }
         else
         {
-            while (slow->next != fast->next)
+            cout << "Cycle detected" << endl;
+
+            // Step 2: Find the starting node of the cycle.
+            slow = head;
+
+            // REVISE: Move both pointers one step at a time.
+            while (slow != fast)
             {
                 slow = slow->next;
                 fast = fast->next;
             }
+
+            // Step 3: Find the last node of the cycle.
+            while (fast->next != slow)
+            {
+                fast = fast->next;
+            }
+
+            // Step 4: Break the cycle.
+            fast->next = nullptr;
+
+            cout << "Cycle removed successfully" << endl;
+            display();
         }
-        fast->next = nullptr;
-        display();
+    }
+
+    // Helper Functions
+
+    bool contains(Node *start, int val)
+    {
+        Node *curr = start;
+
+        while (curr != nullptr && curr->data != val)
+        {
+            curr = curr->next;
+        }
+
+        if (curr == nullptr)
+        {
+            return false;
+        }
+        else
+        {
+            return true;
+        }
+    }
+
+    void appendSilent(int x)
+    {
+        Node *node = new Node(x);
+
+        if (head == nullptr)
+        {
+            head = node;
+        }
+        else
+        {
+            Node *curr = head;
+
+            while (curr->next != nullptr)
+            {
+                curr = curr->next;
+            }
+
+            curr->next = node;
+        }
     }
 
     void createSecondList(LinkedList &list2)
     {
         int n, val;
+
         cout << "Enter number of nodes for 2nd list: ";
         cin >> n;
+
         for (int i = 0; i < n; i++)
         {
             cout << "Enter value " << i + 1 << ": ";
             cin >> val;
+
             list2.appendSilent(val);
         }
     }
@@ -590,6 +726,7 @@ public:
 int main()
 {
     LinkedList list, list2, result;
+
     int choice, val, valToFind, pos;
 
     do
@@ -608,15 +745,26 @@ int main()
         cout << "11. Sort List\n";
         cout << "12. Reverse List\n";
         cout << "13. Concatenate with Another List\n";
-        cout << "14. Merge Two Linked Lists\n";
+        cout << "14. Merge Lists Alternately\n";
         cout << "15. Union of Two Lists\n";
         cout << "16. Intersection of Two Lists\n";
         cout << "17. Create Cycle & Display\n";
         cout << "18. Detect & Break Cycle\n";
+        cout << "19. Merge Sorted Lists\n";
         cout << "0. Exit\n";
-
         cout << "Enter your choice: ";
-        cin >> choice;
+
+        if (!(cin >> choice))
+            return 0;
+
+        // REVISE: Normal operations require a non-circular list.
+        if (choice != 0 && choice != 17 && choice != 18 &&
+            list.hasCycle())
+        {
+            cout << "Break the cycle before performing this operation."
+                 << endl;
+            continue;
+        }
 
         switch (choice)
         {
@@ -635,16 +783,20 @@ int main()
         case 3:
             cout << "Enter value to find: ";
             cin >> valToFind;
+
             cout << "Enter value to insert: ";
             cin >> val;
+
             list.insertBeforeValue(valToFind, val);
             break;
 
         case 4:
             cout << "Enter value to find: ";
             cin >> valToFind;
+
             cout << "Enter value to insert: ";
             cin >> val;
+
             list.insertAfterValue(valToFind, val);
             break;
 
@@ -673,7 +825,8 @@ int main()
             break;
 
         case 10:
-            cout << "\nTotal nodes: " << list.countNodes() << "\n";
+            cout << "Total nodes: "
+                 << list.countNodes() << endl;
             break;
 
         case 11:
@@ -699,16 +852,20 @@ int main()
         case 15:
             list2 = LinkedList();
             list.createSecondList(list2);
+
             result = list.getUnion(list2);
-            cout << "\nUnion List:";
+
+            cout << "\nUnion List:\n";
             result.display();
             break;
 
         case 16:
             list2 = LinkedList();
             list.createSecondList(list2);
+
             result = list.getIntersection(list2);
-            cout << "\nIntersection List:";
+
+            cout << "\nIntersection List:\n";
             result.display();
             break;
 
@@ -720,12 +877,23 @@ int main()
             list.detectAndBreakCycle();
             break;
 
+        case 19:
+            list2 = LinkedList();
+            list.createSecondList(list2);
+
+            // REVISE: Both lists must be sorted before sorted merge.
+            list.sortList();
+            list2.sortList();
+
+            list.mergeSorted(list2);
+            break;
+
         case 0:
             cout << "Exiting program...\n";
             break;
 
         default:
-            cout << "Invalid choice. Please try again.\n";
+            cout << "Invalid choice.\n";
         }
 
     } while (choice != 0);
