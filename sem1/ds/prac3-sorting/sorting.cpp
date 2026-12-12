@@ -1,153 +1,230 @@
 #include <iostream>
+#include <vector>
+#include <algorithm>
 using namespace std;
 
-// Performs Bubble Sort on the given array
-void bubbleSort(int arr[], int size)
-{
-    for (int i = 0; i < size - 1; i++)
-    {
-        bool swapped = false;
+// ==========================================
+// 1. BUBBLE SORT
+// ==========================================
 
-        // The last i elements are already in their correct positions
-        for (int j = 0; j < size - i - 1; j++)
+void bubbleSort(vector<int> &arr)
+{
+    int n = arr.size();
+
+    for (int i = 0; i < n - 1; i++)
+    {
+        bool isSwap = false;
+
+        // REVISE: Always start j from 0.
+        for (int j = 0; j < n - i - 1; j++)
         {
+            // REVISE: Compare and swap adjacent elements.
             if (arr[j] > arr[j + 1])
             {
-                swapped = true;
                 swap(arr[j], arr[j + 1]);
+                isSwap = true;
             }
         }
 
-        // Stop if no elements were swapped in the current pass
-        if (!swapped)
+        if (!isSwap)
+        {
             break;
+        }
     }
 }
 
-// Partitions the array around the first element as pivot
-int partition(int arr[], int low, int high)
+// ==========================================
+// 2. SELECTION SORT
+// ==========================================
+
+void selectionSort(vector<int> &arr)
 {
-    int pivot = arr[low];
-    int i = low;
-    int j = high;
+    int n = arr.size();
 
-    // Move i until an element greater than the pivot is found
-    while (i < j)
+    for (int i = 0; i < n - 1; i++)
     {
-        while (i <= high && arr[i] <= pivot)
-            i++;
-
-        // Move j until an element smaller than the pivot is found
-        while (j >= low && arr[j] > pivot)
-            j--;
-
-        // Swap the elements if i is still before j
-        if (i < j)
-            swap(arr[i], arr[j]);
-    }
-
-    // Place the pivot in its correct position
-    swap(arr[low], arr[j]);
-
-    return j;
-}
-
-// Performs Quick Sort using divide and conquer
-void quickSort(int arr[], int low, int high)
-{
-    if (low < high)
-    {
-        int pivotIndex = partition(arr, low, high);
-
-        quickSort(arr, low, pivotIndex - 1);
-        quickSort(arr, pivotIndex + 1, high);
-    }
-}
-
-// Performs Selection Sort on the given array
-void selectionSort(int arr[], int size)
-{
-    for (int i = 0; i < size - 1; i++)
-    {
+        // REVISE: Store minimum index, not minimum value.
         int minimum = i;
 
-        // Find the smallest element in the unsorted portion
-        for (int j = i + 1; j < size; j++)
+        for (int j = i + 1; j < n; j++)
         {
             if (arr[j] < arr[minimum])
+            {
                 minimum = j;
+            }
         }
 
-        // Swap only if a different minimum element was found
-        if (minimum != i)
+        // REVISE: Swap two array elements.
+        if (i != minimum)
+        {
             swap(arr[i], arr[minimum]);
+        }
     }
 }
 
-// Performs Insertion Sort on the given array
-void insertionSort(int arr[], int size)
+// ==========================================
+// 3. INSERTION SORT
+// ==========================================
+
+void insertionSort(vector<int> &arr)
 {
-    for (int i = 1; i < size; i++)
+    int n = arr.size();
+    for (int i = 1; i < n; i++)
     {
         int key = arr[i];
         int j = i - 1;
-
-        // Shift larger elements one position to the right
         while (j >= 0 && arr[j] > key)
         {
             arr[j + 1] = arr[j];
             j--;
         }
-
         arr[j + 1] = key;
     }
 }
 
-// Merges two sorted portions of the array
-void merge(int arr[], int low, int mid, int high)
+// ==========================================
+// 4. SHELL SORT
+// ==========================================
+
+void shellSort(vector<int> &arr)
 {
-    int temp[100];
+    int n = arr.size();
+
+    // REVISE: Reduce gap only after completing a pass.
+    for (int gap = n / 2; gap > 0; gap /= 2)
+    {
+        // REVISE: Increment i by 1, not gap.
+        for (int i = gap; i < n; i++)
+        {
+            int key = arr[i];
+            int j = i - gap;
+
+            while (j >= 0 && arr[j] > key)
+            {
+                arr[j + gap] = arr[j];
+                j -= gap;
+            }
+
+            arr[j + gap] = key;
+        }
+    }
+}
+
+// ==========================================
+// 5. MERGE SORT
+// ==========================================
+
+void merge(vector<int> &arr, int low, int mid, int high)
+{
     int i = low;
     int j = mid + 1;
     int k = low;
 
+    // REVISE: Avoid fixed-size temporary storage.
+    vector<int> temp(arr.size());
+
     while (i <= mid && j <= high)
     {
         if (arr[i] <= arr[j])
+        {
             temp[k++] = arr[i++];
+        }
         else
+        {
             temp[k++] = arr[j++];
+        }
     }
 
     while (i <= mid)
+    {
         temp[k++] = arr[i++];
+    }
 
     while (j <= high)
-        temp[k++] = arr[j++];
-
-    for (i = low; i <= high; i++)
-        arr[i] = temp[i];
-}
-
-// Performs Merge Sort using divide and conquer
-void mergeSort(int arr[], int low, int high)
-{
-    if (low < high)
     {
-        int mid = low + (high - low) / 2;
+        temp[k++] = arr[j++];
+    }
 
-        mergeSort(arr, low, mid);
-        mergeSort(arr, mid + 1, high);
-        merge(arr, low, mid, high);
+    // REVISE: high is inclusive, use <= instead of <.
+    for (i = low; i <= high; i++)
+    {
+        arr[i] = temp[i];
     }
 }
 
-// Returns the largest element in the array
-int getMax(int arr[], int size)
+void mergeSort(vector<int> &arr, int low, int high)
+{
+    // REVISE: condition
+    if (low >= high)
+    {
+        return;
+    }
+
+    int mid = low + (high - low) / 2;
+
+    mergeSort(arr, low, mid);
+    mergeSort(arr, mid + 1, high);
+
+    merge(arr, low, mid, high);
+}
+
+// ==========================================
+// 6. QUICK SORT
+// ==========================================
+
+int partition(vector<int> &arr, int low, int high)
+{
+    int pivot = arr[low];
+    int i = low;
+    int j = high;
+
+    while (i < j)
+    {
+        while (i <= high && arr[i] <= pivot)
+        {
+            i++;
+        }
+
+        while (j >= low && arr[j] > pivot)
+        {
+            j--;
+        }
+
+        if (i < j)
+        {
+            swap(arr[i], arr[j]);
+        }
+    }
+
+    swap(arr[j], arr[low]);
+
+    // REVISE: return pivot index
+    return j;
+}
+
+void quickSort(vector<int> &arr, int low, int high)
+{
+    if (low >= high)
+    {
+        return;
+    }
+
+    int pivotIndex = partition(arr, low, high);
+
+    // REVISE: Exclude pivot from both recursive calls.
+    quickSort(arr, low, pivotIndex - 1);
+    quickSort(arr, pivotIndex + 1, high);
+}
+
+// ==========================================
+// 7. RADIX SORT
+// ==========================================
+
+int getMax(const vector<int> &arr)
 {
     int maximum = arr[0];
 
-    for (int i = 1; i < size; i++)
+    for (int i = 1; i < arr.size(); i++)
     {
         if (arr[i] > maximum)
             maximum = arr[i];
@@ -156,480 +233,181 @@ int getMax(int arr[], int size)
     return maximum;
 }
 
-// Performs Radix Sort on the given array
-void radixSort(int arr[], int size)
+void radixSort(vector<int> &arr)
 {
-    // Find the largest number
-    int maximum = getMax(arr, size);
+    int maximum = getMax(arr);
 
-    // Process each digit position
-    for (int place = 1; maximum / place > 0; place *= 10)
+    // REVISE: Use long long to prevent overflow.
+    for (long long places = 1; maximum / places > 0; places *= 10)
     {
-        int bucket[10][100] = {};
-        int count[10] = {0};
+        // REVISE: Initialize 10 empty buckets.
+        vector<vector<int>> buckets(10);
 
-        // Put numbers into buckets according to current digit
-        for (int i = 0; i < size; i++)
+        for (int i = 0; i < arr.size(); i++)
         {
-            int digit = (arr[i] / place) % 10;
-            bucket[digit][count[digit]] = arr[i];
-            count[digit]++;
+            int digit = (arr[i] / places) % 10;
+            buckets[digit].push_back(arr[i]);
         }
 
-        // Copy buckets back into the array
         int index = 0;
 
-        for (int digit = 0; digit < 10; digit++)
+        for (int i = 0; i < 10; i++)
         {
-            for (int j = 0; j < count[digit]; j++)
+            for (int value : buckets[i])
             {
-                arr[index] = bucket[digit][j];
-                index++;
+                arr[index++] = value;
             }
         }
     }
 }
 
-// Performs Shell Sort on the given array
-void shellSort(int arr[], int size)
+// ==========================================
+// DISPLAY AND INPUT
+// ==========================================
+
+void displayArray(const vector<int> &arr)
 {
-    // Start with a gap of half the array size
-    for (int gap = size / 2; gap > 0; gap /= 2)
+    for (int value : arr)
     {
-        // Perform insertion sort for the elements with the given gap
-        for (int i = gap; i < size; i++)
-        {
-            int key = arr[i];
-            int j = i;
-
-            while (j >= gap && arr[j - gap] > key)
-            {
-                arr[j] = arr[j - gap];
-                j -= gap;
-            }
-
-            arr[j] = key;
-        }
+        cout << value << " ";
     }
+
+    cout << endl;
 }
 
-// Displays all elements of the array
-void displayArray(int arr[], int size)
+bool inputArray(vector<int> &arr)
 {
-    cout << endl;
+    int size;
+
+    cout << "Enter size of array: ";
+
+    if (!(cin >> size) || size < 1)
+    {
+        cout << "Invalid size" << endl;
+        return false;
+    }
+
+    arr.resize(size);
+
+    cout << "Enter " << size << " elements: ";
 
     for (int i = 0; i < size; i++)
-        cout << arr[i] << " ";
+    {
+        if (!(cin >> arr[i]))
+        {
+            cout << "Invalid element" << endl;
+            return false;
+        }
+    }
 
-    cout << endl;
+    return true;
 }
+
+// ==========================================
+// MAIN PROGRAM
+// ==========================================
 
 int main()
 {
-    int option = 0;
+    int choice;
+    vector<int> arr;
 
-    // Keep displaying the menu until the user chooses Exit
-    while (option != 8)
+    do
     {
-        cout << "\nMENU\n";
+        cout << "\n===== SORTING MENU =====\n";
         cout << "1. Bubble Sort\n";
-        cout << "2. Quick Sort\n";
-        cout << "3. Selection Sort\n";
-        cout << "4. Insertion Sort\n";
+        cout << "2. Selection Sort\n";
+        cout << "3. Insertion Sort\n";
+        cout << "4. Shell Sort\n";
         cout << "5. Merge Sort\n";
-        cout << "6. Radix Sort\n";
-        cout << "7. Shell Sort\n";
-        cout << "8. Exit\n";
-        cout << "Enter your choice: ";
-        cin >> option;
+        cout << "6. Quick Sort\n";
+        cout << "7. Radix Sort\n";
+        cout << "0. Exit\n";
 
-        // Handle cases where the user enters something other than a number
-        if (cin.fail())
+        cout << "Enter choice: ";
+
+        if (!(cin >> choice))
+            return 0;
+
+        if (choice == 0)
+            break;
+
+        if (choice < 1 || choice > 7)
         {
-            cin.clear();
-            cin.ignore(1000, '\n');
-            cout << "Invalid input. Please enter a number." << endl;
+            cout << "Invalid choice" << endl;
             continue;
         }
 
-        switch (option)
+        if (!inputArray(arr))
         {
-        case 1:
-        {
-            int size;
-            int arr[100];
+            if (cin.eof())
+                return 0;
 
-            cout << "Enter size of array (1-100): ";
-            cin >> size;
-
-            if (cin.fail())
-            {
-                cin.clear();
-                cin.ignore(1000, '\n');
-                cout << "Invalid input. Please enter a number." << endl;
-                break;
-            }
-
-            if (size < 1 || size > 100)
-            {
-                cout << "Invalid size. Please enter a size between 1 and 100." << endl;
-                break;
-            }
-
-            cout << "Enter " << size << " elements: ";
-
-            for (int i = 0; i < size; i++)
-            {
-                cin >> arr[i];
-
-                if (cin.fail())
-                {
-                    cin.clear();
-                    cin.ignore(1000, '\n');
-                    cout << "Invalid element. Please enter integers only." << endl;
-                    break;
-                }
-            }
-
-            if (cin.fail())
-                break;
-
-            cout << "Array Before Sorting: ";
-            displayArray(arr, size);
-
-            bubbleSort(arr, size);
-
-            cout << "Array After Sorting: ";
-            displayArray(arr, size);
-
-            break;
+            cin.clear();
+            cin.ignore(1000, '\n');
+            continue;
         }
 
-        case 2:
+        // Radix sort supports non-negative integers only.
+        if (choice == 7)
         {
-            int size;
-            int arr[100];
-
-            cout << "Enter size of array (1-100): ";
-            cin >> size;
-
-            if (cin.fail())
-            {
-                cin.clear();
-                cin.ignore(1000, '\n');
-                cout << "Invalid input. Please enter a number." << endl;
-                break;
-            }
-
-            if (size < 1 || size > 100)
-            {
-                cout << "Invalid size. Please enter a size between 1 and 100." << endl;
-                break;
-            }
-
-            cout << "Enter " << size << " elements: ";
-
-            for (int i = 0; i < size; i++)
-            {
-                cin >> arr[i];
-
-                if (cin.fail())
-                {
-                    cin.clear();
-                    cin.ignore(1000, '\n');
-                    cout << "Invalid element. Please enter integers only." << endl;
-                    break;
-                }
-            }
-
-            if (cin.fail())
-                break;
-
-            cout << "Array Before Sorting: ";
-            displayArray(arr, size);
-
-            quickSort(arr, 0, size - 1);
-
-            cout << "Array After Sorting: ";
-            displayArray(arr, size);
-
-            break;
-        }
-
-        case 3:
-        {
-            int size;
-            int arr[100];
-
-            cout << "Enter size of array (1-100): ";
-            cin >> size;
-
-            if (cin.fail())
-            {
-                cin.clear();
-                cin.ignore(1000, '\n');
-                cout << "Invalid input. Please enter a number." << endl;
-                break;
-            }
-
-            if (size < 1 || size > 100)
-            {
-                cout << "Invalid size. Please enter a size between 1 and 100." << endl;
-                break;
-            }
-
-            cout << "Enter " << size << " elements: ";
-
-            for (int i = 0; i < size; i++)
-            {
-                cin >> arr[i];
-
-                if (cin.fail())
-                {
-                    cin.clear();
-                    cin.ignore(1000, '\n');
-                    cout << "Invalid element. Please enter integers only." << endl;
-                    break;
-                }
-            }
-
-            if (cin.fail())
-                break;
-
-            cout << "Array Before Sorting: ";
-            displayArray(arr, size);
-
-            selectionSort(arr, size);
-
-            cout << "Array After Sorting: ";
-            displayArray(arr, size);
-
-            break;
-        }
-
-        case 4:
-        {
-            int size;
-            int arr[100];
-
-            cout << "Enter size of array (1-100): ";
-            cin >> size;
-
-            if (cin.fail())
-            {
-                cin.clear();
-                cin.ignore(1000, '\n');
-                cout << "Invalid input. Please enter a number." << endl;
-                break;
-            }
-
-            if (size < 1 || size > 100)
-            {
-                cout << "Invalid size. Please enter a size between 1 and 100." << endl;
-                break;
-            }
-
-            cout << "Enter " << size << " elements: ";
-
-            for (int i = 0; i < size; i++)
-            {
-                cin >> arr[i];
-
-                if (cin.fail())
-                {
-                    cin.clear();
-                    cin.ignore(1000, '\n');
-                    cout << "Invalid element. Please enter integers only." << endl;
-                    break;
-                }
-            }
-
-            if (cin.fail())
-                break;
-
-            cout << "Array Before Sorting: ";
-            displayArray(arr, size);
-
-            insertionSort(arr, size);
-
-            cout << "Array After Sorting: ";
-            displayArray(arr, size);
-
-            break;
-        }
-
-        case 5:
-        {
-            int size;
-            int arr[100];
-
-            cout << "Enter size of array (1-100): ";
-            cin >> size;
-
-            if (cin.fail())
-            {
-                cin.clear();
-                cin.ignore(1000, '\n');
-                cout << "Invalid input. Please enter a number." << endl;
-                break;
-            }
-
-            if (size < 1 || size > 100)
-            {
-                cout << "Invalid size. Please enter a size between 1 and 100." << endl;
-                break;
-            }
-
-            cout << "Enter " << size << " elements: ";
-
-            for (int i = 0; i < size; i++)
-            {
-                cin >> arr[i];
-
-                if (cin.fail())
-                {
-                    cin.clear();
-                    cin.ignore(1000, '\n');
-                    cout << "Invalid element. Please enter integers only." << endl;
-                    break;
-                }
-            }
-
-            if (cin.fail())
-                break;
-
-            cout << "Array Before Sorting: ";
-            displayArray(arr, size);
-
-            mergeSort(arr, 0, size - 1);
-
-            cout << "Array After Sorting: ";
-            displayArray(arr, size);
-
-            break;
-        }
-
-        case 6:
-        {
-            int size;
-            int arr[100];
-
-            cout << "Enter size of array (1-100): ";
-            cin >> size;
-
-            if (cin.fail())
-            {
-                cin.clear();
-                cin.ignore(1000, '\n');
-                cout << "Invalid input. Please enter a number." << endl;
-                break;
-            }
-
-            if (size < 1 || size > 100)
-            {
-                cout << "Invalid size. Please enter a size between 1 and 100." << endl;
-                break;
-            }
-
-            cout << "Enter " << size << " non-negative elements: ";
-
             bool valid = true;
 
-            for (int i = 0; i < size; i++)
+            for (int value : arr)
             {
-                cin >> arr[i];
-
-                if (cin.fail())
+                if (value < 0)
                 {
-                    cin.clear();
-                    cin.ignore(1000, '\n');
-                    cout << "Invalid element. Please enter integers only." << endl;
-                    valid = false;
-                    break;
-                }
-
-                if (arr[i] < 0)
-                {
-                    cout << "Radix Sort supports only non-negative integers." << endl;
-                    cin.ignore(1000, '\n');
                     valid = false;
                     break;
                 }
             }
 
             if (!valid)
-                break;
-
-            cout << "Array Before Sorting: ";
-            displayArray(arr, size);
-
-            radixSort(arr, size);
-
-            cout << "Array After Sorting: ";
-            displayArray(arr, size);
-
-            break;
+            {
+                cout << "Radix sort requires non-negative integers"
+                     << endl;
+                continue;
+            }
         }
+
+        cout << "Before sorting: ";
+        displayArray(arr);
+
+        switch (choice)
+        {
+        case 1:
+            bubbleSort(arr);
+            break;
+
+        case 2:
+            selectionSort(arr);
+            break;
+
+        case 3:
+            insertionSort(arr);
+            break;
+
+        case 4:
+            shellSort(arr);
+            break;
+
+        case 5:
+            mergeSort(arr, 0, (int)arr.size() - 1);
+            break;
+
+        case 6:
+            quickSort(arr, 0, (int)arr.size() - 1);
+            break;
 
         case 7:
-        {
-            int size;
-            int arr[100];
-
-            cout << "Enter size of array (1-100): ";
-            cin >> size;
-
-            if (cin.fail())
-            {
-                cin.clear();
-                cin.ignore(1000, '\n');
-                cout << "Invalid input. Please enter a number." << endl;
-                break;
-            }
-
-            if (size < 1 || size > 100)
-            {
-                cout << "Invalid size. Please enter a size between 1 and 100." << endl;
-                break;
-            }
-
-            cout << "Enter " << size << " elements: ";
-
-            for (int i = 0; i < size; i++)
-            {
-                cin >> arr[i];
-
-                if (cin.fail())
-                {
-                    cin.clear();
-                    cin.ignore(1000, '\n');
-                    cout << "Invalid element. Please enter integers only." << endl;
-                    break;
-                }
-            }
-
-            if (cin.fail())
-                break;
-
-            cout << "Array Before Sorting: ";
-            displayArray(arr, size);
-
-            shellSort(arr, size);
-
-            cout << "Array After Sorting: ";
-            displayArray(arr, size);
-
+            radixSort(arr);
             break;
         }
 
-        case 8:
-            cout << "Exiting program..." << endl;
-            break;
+        cout << "After sorting: ";
+        displayArray(arr);
 
-        default:
-            cout << "Invalid choice. Please enter 1 to 8." << endl;
-        }
-    }
+    } while (choice != 0);
 
     return 0;
 }
